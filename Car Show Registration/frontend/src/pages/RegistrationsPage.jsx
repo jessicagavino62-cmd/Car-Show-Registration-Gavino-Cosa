@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, RefreshCw, UserPlus } from 'lucide-react';
-import { createRegistration, getRegistrations, getSummary } from '../api/sample-data.js';
+import { createRegistration, getRegistrations, getSummary } from '../api/registrationsApi.js';
 import DashboardHeader from '../components/DashboardHeader.jsx';
 import KpiCards from '../components/KpiCards.jsx';
 import Pagination from '../components/Pagination.jsx';
@@ -86,8 +86,8 @@ export default function RegistrationsPage() {
     setPage(1);
   };
 
-  const submitRegistration = (details) => {
-    const registration = createRegistration(details);
+  const submitRegistration = async (details) => {
+    const registration = await createRegistration(details);
     clearFilters();
     setRetryCount((count) => count + 1);
     return registration;

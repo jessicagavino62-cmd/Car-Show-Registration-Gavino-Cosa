@@ -10,6 +10,8 @@ export default function RegistrationFormModal({ onClose, onSubmit }) {
   const [details, setDetails] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('Cash');
   const [submittedRegistration, setSubmittedRegistration] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const handleDetailsSubmit = (event) => {
     event.preventDefault();
@@ -18,10 +20,18 @@ export default function RegistrationFormModal({ onClose, onSubmit }) {
     setStep('payment');
   };
 
-  const completeRegistration = () => {
-    const registration = onSubmit({ ...details, paymentMethod });
-    setSubmittedRegistration(registration);
-    setStep('submitted');
+  const completeRegistration = async () => {
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const registration = await onSubmit({ ...details, paymentMethod });
+      setSubmittedRegistration(registration);
+      setStep('submitted');
+    } catch (error) {
+      setSubmitError(error.message || 'Could not submit the registration.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -90,11 +100,12 @@ export default function RegistrationFormModal({ onClose, onSubmit }) {
               </label>
             ))}
           </fieldset>
+          {submitError && <p className="px-5 pb-4 text-sm text-red-700 sm:px-6" role="alert">{submitError}</p>}
           <div className="flex flex-col-reverse gap-2 border-t border-slate-100 px-5 py-4 sm:flex-row sm:justify-between sm:px-6">
-            <button className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => setStep('details')}>Back</button>
+            <button className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50" type="button" onClick={() => setStep('details')} disabled={submitting}>Back</button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <button className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50" type="button" onClick={onClose}>Cancel</button>
-              <button className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2" type="button" onClick={completeRegistration}>Complete registration</button>
+              <button className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50" type="button" onClick={onClose} disabled={submitting}>Cancel</button>
+              <button className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60" type="button" onClick={completeRegistration} disabled={submitting}>{submitting ? 'Submitting...' : 'Complete registration'}</button>
             </div>
           </div>
         </div> : <div className="px-5 py-6 sm:px-6">
